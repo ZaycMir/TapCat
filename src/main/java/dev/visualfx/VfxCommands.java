@@ -74,6 +74,30 @@ public final class VfxCommands {
                                         + "; ошибок эффектов " + KillEffectManager.errors + "; последняя: " + KillEffectManager.lastError));
                                 return 1;
                             }))
+                    .then(ClientCommandManager.literal("scale")
+                            .then(ClientCommandManager.argument("hand", StringArgumentType.word())
+                                    .suggests((c, b) -> CommandSource.suggestMatching(List.of("right", "left"), b))
+                                    .then(ClientCommandManager.argument("value", FloatArgumentType.floatArg(VisualFxConfig.MIN_SCALE, VisualFxConfig.MAX_SCALE))
+                                            .executes(ctx -> {
+                                                boolean right = !StringArgumentType.getString(ctx, "hand").equalsIgnoreCase("left");
+                                                float v = FloatArgumentType.getFloat(ctx, "value");
+                                                VisualFxConfig.setScale(right, v);
+                                                VisualFxConfig.save();
+                                                ctx.getSource().sendFeedback(Text.literal("VisualFX: размер " + (right ? "правой" : "левой") + " руки " + v));
+                                                return 1;
+                                            }))))
+                    .then(ClientCommandManager.literal("offset")
+                            .then(ClientCommandManager.argument("hand", StringArgumentType.word())
+                                    .suggests((c, b) -> CommandSource.suggestMatching(List.of("right", "left"), b))
+                                    .then(ClientCommandManager.argument("value", FloatArgumentType.floatArg(-VisualFxConfig.MAX_OFFSET, VisualFxConfig.MAX_OFFSET))
+                                            .executes(ctx -> {
+                                                boolean right = !StringArgumentType.getString(ctx, "hand").equalsIgnoreCase("left");
+                                                float v = FloatArgumentType.getFloat(ctx, "value");
+                                                VisualFxConfig.setOffsetX(right, v);
+                                                VisualFxConfig.save();
+                                                ctx.getSource().sendFeedback(Text.literal("VisualFX: сдвиг " + (right ? "правой" : "левой") + " руки " + v));
+                                                return 1;
+                                            }))))
                     .then(ClientCommandManager.literal("reset")
                             .executes(ctx -> {
                                 VisualFxConfig.resetViewmodel();
