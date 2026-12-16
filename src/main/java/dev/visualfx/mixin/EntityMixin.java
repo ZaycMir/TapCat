@@ -15,7 +15,11 @@ public abstract class EntityMixin {
     private void visualfx$solidEffects(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
         if (self instanceof ClientPlayerEntity player) {
-            KillEffectManager.collide(player);
+            try {
+                KillEffectManager.collide(player);
+            } catch (Throwable t) {
+                dev.visualfx.VisualFxClient.LOGGER.error("collide failed", t);
+            }
         }
     }
 }

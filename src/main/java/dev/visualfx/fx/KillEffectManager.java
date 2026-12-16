@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.ActionResult;
@@ -24,6 +25,8 @@ public final class KillEffectManager {
     private static final List<KillEffect> ACTIVE = new ArrayList<>();
     private static final List<Box> COLLIDERS = new ArrayList<>();
     private static final Random RNG = new Random();
+
+    private static VertexConsumerProvider.Immediate imm;
 
     private static LivingEntity tracked;
     private static Vec3d lastPos = Vec3d.ZERO;
@@ -152,8 +155,15 @@ public final class KillEffectManager {
             COLLIDERS.clear();
             if (ACTIVE.isEmpty() || mc.world == null) return;
 
-            MatrixStack ms = ctx.matrixStack();
-            VertexConsumerProvider vcp = ctx.consumers();
+            MatrixStack src = ctx.matrixStack();
+            if (src == null) return;
+            // isolated matrix stack + isolated vertex buffers: an exception inside an effect can no
+            // longer leave the game's own stack / buffers in a broken state
+            MatrixStack ms = new MatrixStack();
+            ms.peek().getPositionMatrix().set(src.peek().getPositionMatrix());
+            ms.peek().getNormalMatrix().set(src.peek().getNormalMatrix());
+            if (imm == null) imm = VertexConsumerProvider.immediate(new BufferAllocator(1 << 18));
+            VertexConsumerProvider vcp = imm;
             Vec3d cam = ctx.camera().getPos();
 
             for (int i = ACTIVE.size() - 1; i >= 0; i--) {
@@ -162,7 +172,7 @@ public final class KillEffectManager {
                 try {
                     e.stepParticles(dt);
                     alive = e.update(dt, mc.world, mc);
-                    if (alive && ms != null && vcp != null) {
+                    if (alive) {
                         e.render(ms, vcp, cam, mc.world, dt);
                     }
                 } catch (Throwable ex) {
@@ -175,6 +185,12 @@ public final class KillEffectManager {
                 } else {
                     e.colliders(COLLIDERS);
                 }
+            }
+            try {
+                imm.draw();
+            } catch (Throwable ex) {
+                dev.visualfx.VisualFxClient.LOGGER.error("Kill effect draw failed", ex);
+                imm = null;
             }
         });
 

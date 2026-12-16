@@ -207,8 +207,6 @@ public final class Mesh {
 
     /** make sure everything is submitted before the caller pops its matrices */
     public void finish() {
-        if (vcp instanceof VertexConsumerProvider.Immediate imm) {
-            imm.draw();
-        }
+        // nothing to do: the owner of the provider draws it once per frame
     }
 }
