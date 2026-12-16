@@ -62,7 +62,7 @@ public final class F16Effect extends KillEffect {
             jet.setLevel(6.0f, Math.max(0.55f, Math.min(1.6f, pitch)));
         }
 
-        if (dist(mc, planePos) < 70) {
+        if (pTick && dist(mc, planePos) < 70) {
             Vec3d tail = planePos.subtract(dir.multiply(8.2 * SCALE));
             w.addParticle(ParticleTypes.CLOUD, tail.x, tail.y, tail.z, 0, 0, 0);
             if (rng.nextInt(2) == 0) w.addParticle(ParticleTypes.FLAME, tail.x, tail.y, tail.z, 0, 0, 0);
@@ -82,7 +82,7 @@ public final class F16Effect extends KillEffect {
             Vec3d v = ahead.subtract(missilePos);
             if (v.lengthSquared() > 1e-9) missileDir = v.normalize();
 
-            if (missileT > 0.3f && dist(mc, missilePos) < 70) {
+            if (pTick && missileT > 0.3f && dist(mc, missilePos) < 70) {
                 Vec3d tail = missilePos.subtract(missileDir.multiply(1.6));
                 w.addParticle(ParticleTypes.CLOUD, tail.x, tail.y, tail.z, 0, 0, 0);
                 w.addParticle(ParticleTypes.FLAME, tail.x, tail.y, tail.z, 0, 0, 0);

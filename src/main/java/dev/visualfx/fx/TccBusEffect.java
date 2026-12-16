@@ -257,14 +257,14 @@ public final class TccBusEffect extends KillEffect {
         engine.setLevel(2.4f * fade, 0.75f + Math.min(0.65f, vanSpeed * 0.035f));
 
         // dust while braking / accelerating
-        if (vanSpeed > 3f && dist(mc, park.add(d.multiply(s))) < 60) {
+        if (pTick && vanSpeed > 3f && dist(mc, park.add(d.multiply(s))) < 60) {
             for (int k = 0; k < 2; k++) {
                 Vec3d p = park.add(d.multiply(s - 2.3)).add(r.multiply(k == 0 ? W : -W));
                 w.addParticle(ParticleTypes.CLOUD, p.x, p.y + 0.15, p.z, (rng.nextDouble() - 0.5) * 0.04, 0.02, (rng.nextDouble() - 0.5) * 0.04);
             }
         }
         // exhaust at idle / drive-off
-        if (t > T_DEPART - 0.4f && t < T_DEPART + 2f && dist(mc, park) < 50) {
+        if (t > T_DEPART - 0.4f && t < T_DEPART + 2f && pTick && dist(mc, park) < 50) {
             Vec3d p = park.add(d.multiply(s - 3.45));
             w.addParticle(ParticleTypes.SMOKE, p.x, p.y + 0.45, p.z, -d.x * 0.03, 0.01, -d.z * 0.03);
         }

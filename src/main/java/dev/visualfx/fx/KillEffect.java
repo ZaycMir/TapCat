@@ -32,6 +32,16 @@ public abstract class KillEffect {
     /** solid boxes (world space) the local player must not walk through */
     public void colliders(List<Box> out) {}
 
+    /** true for one frame in every 1/20 s: particle trails must not depend on the frame rate */
+    protected boolean pTick;
+    private float pAcc;
+
+    public final void stepParticles(float dt) {
+        pAcc += dt;
+        pTick = pAcc >= 0.05f;
+        if (pTick) pAcc = Math.min(pAcc - 0.05f, 0.05f);
+    }
+
     protected FollowSound loop(FollowSound s) {
         loops.add(s);
         MinecraftClient.getInstance().getSoundManager().play(s);

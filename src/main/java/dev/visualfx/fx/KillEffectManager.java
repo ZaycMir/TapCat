@@ -160,6 +160,7 @@ public final class KillEffectManager {
                 KillEffect e = ACTIVE.get(i);
                 boolean alive;
                 try {
+                    e.stepParticles(dt);
                     alive = e.update(dt, mc.world, mc);
                     if (alive && ms != null && vcp != null) {
                         e.render(ms, vcp, cam, mc.world, dt);

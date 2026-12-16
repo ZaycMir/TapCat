@@ -85,7 +85,7 @@ public final class HimarsEffect extends KillEffect {
             if (d.lengthSquared() > 1e-9) r.dir = d.normalize();
             r.sound.setLevel(4.2f, 0.85f + 0.5f * s);
 
-            if (dist(mc, r.pos) < 75) {
+            if (pTick && dist(mc, r.pos) < 75) {
                 Vec3d tail = r.pos.subtract(r.dir.multiply(3.2));
                 w.addParticle(ParticleTypes.CLOUD, tail.x, tail.y, tail.z, 0, 0, 0);
                 w.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, tail.x, tail.y, tail.z, 0, 0.01, 0);
@@ -112,7 +112,7 @@ public final class HimarsEffect extends KillEffect {
             if (b.delay > 0) { b.delay -= dt; continue; }
             b.v = b.v.add(0, -20 * dt, 0);
             b.p = b.p.add(b.v.multiply(dt));
-            w.addParticle(ParticleTypes.SMOKE, b.p.x, b.p.y, b.p.z, 0, 0, 0);
+            if (pTick) w.addParticle(ParticleTypes.SMOKE, b.p.x, b.p.y, b.p.z, 0, 0, 0);
             if (b.p.y <= target.y + 0.1) {
                 b.popped = true;
                 Blast.pop(w, new Vec3d(b.p.x, target.y + 0.1, b.p.z));

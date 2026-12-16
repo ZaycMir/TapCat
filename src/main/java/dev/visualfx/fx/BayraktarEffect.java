@@ -71,7 +71,7 @@ public final class BayraktarEffect extends KillEffect {
             Vec3d ahead = Fx.hermite(p0, m0, p1, m1, Math.min(1f, s + 0.01f));
             Vec3d d = ahead.subtract(bombPos);
             if (d.lengthSquared() > 1e-9) bombDir = d.normalize();
-            if (dist(mc, bombPos) < 60 && rng.nextInt(2) == 0) {
+            if (pTick && dist(mc, bombPos) < 60 && rng.nextInt(2) == 0) {
                 w.addParticle(ParticleTypes.CLOUD, bombPos.x, bombPos.y, bombPos.z, 0, 0, 0);
             }
             if (s > 0.45f && !whistled) {

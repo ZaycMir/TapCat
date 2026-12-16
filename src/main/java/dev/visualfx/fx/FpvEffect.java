@@ -65,7 +65,7 @@ public final class FpvEffect extends KillEffect {
             bank = Fx.lerp(bank, Math.max(-0.7f, Math.min(0.7f, lateral * 0.045f)), Math.min(1f, dt * 8f));
             prop += dt * 5200f;
             buzz.setLevel(2.6f, 1.5f + 0.5f * u);
-            if (dist(mc, pos) < 50 && rng.nextInt(3) == 0) {
+            if (pTick && dist(mc, pos) < 50 && rng.nextInt(3) == 0) {
                 w.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.x, pos.y, pos.z, 0, 0, 0);
             }
             if (t >= DURATION) explode(w);

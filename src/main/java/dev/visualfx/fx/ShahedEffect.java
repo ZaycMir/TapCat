@@ -65,7 +65,7 @@ public final class ShahedEffect extends KillEffect {
             prop += dt * 3600f;
             hum.setLevel(3.2f, 0.9f + 0.6f * u);
 
-            if (dist(mc, pos) < 90) {
+            if (pTick && dist(mc, pos) < 90) {
                 Vec3d tail = pos.subtract(dir.multiply(2.6));
                 w.addParticle(ParticleTypes.SMOKE, tail.x, tail.y, tail.z, 0, 0, 0);
                 if (rng.nextInt(3) == 0) w.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, tail.x, tail.y, tail.z, 0, 0.01, 0);
@@ -102,13 +102,13 @@ public final class ShahedEffect extends KillEffect {
 
     private void stepPiece(Piece p, float dt, ClientWorld w) {
         if (p.landed) {
-            if (sinceHit < 5.5f && rng.nextInt(4) == 0) w.addParticle(ParticleTypes.SMOKE, p.p.x, p.p.y + 0.2, p.p.z, 0, 0.03, 0);
+            if (pTick && sinceHit < 5.5f && rng.nextInt(4) == 0) w.addParticle(ParticleTypes.SMOKE, p.p.x, p.p.y + 0.2, p.p.z, 0, 0.03, 0);
             return;
         }
         p.v = p.v.add(0, -22 * dt, 0);
         p.p = p.p.add(p.v.multiply(dt));
         p.rx += p.vrx * dt; p.ry += p.vry * dt; p.rz += p.vrz * dt;
-        if (rng.nextInt(2) == 0) w.addParticle(sinceHit < 1.6f ? ParticleTypes.FLAME : ParticleTypes.SMOKE, p.p.x, p.p.y, p.p.z, 0, 0.02, 0);
+        if (pTick && rng.nextInt(2) == 0) w.addParticle(sinceHit < 1.6f ? ParticleTypes.FLAME : ParticleTypes.SMOKE, p.p.x, p.p.y, p.p.z, 0, 0.02, 0);
         if (p.p.y <= target.y + 0.15 && p.v.y < 0) {
             p.p = new Vec3d(p.p.x, target.y + 0.15, p.p.z);
             if (p.v.y > -4) {
