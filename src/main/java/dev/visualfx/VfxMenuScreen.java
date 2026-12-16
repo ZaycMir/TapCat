@@ -77,25 +77,9 @@ public class VfxMenuScreen extends Screen {
         widgets.add(new Button("Показать эффект", ix, y, iw, 20,
                 () -> VfxCommands.testStrike(client)));
 
-        // ---- card 2: hands ----
-        ix = c2x + 10; iw = cw - 20; y = cardTop + 20;
-        widgets.add(new Slider("Правая рука: размер", VisualFxConfig.MIN_SCALE, VisualFxConfig.MAX_SCALE,
-                () -> VisualFxConfig.scale(true), v -> VisualFxConfig.setScale(true, v),
-                v -> "x" + String.format("%.2f", v), ix, y, iw));
-        y += 26;
-        widgets.add(new Slider("Правая рука: сдвиг по X", -VisualFxConfig.MAX_OFFSET, VisualFxConfig.MAX_OFFSET,
-                () -> VisualFxConfig.offsetX(true), v -> VisualFxConfig.setOffsetX(true, v),
-                v -> String.format("%+.2f", v), ix, y, iw));
-        y += 26;
-        widgets.add(new Slider("Левая рука: размер", VisualFxConfig.MIN_SCALE, VisualFxConfig.MAX_SCALE,
-                () -> VisualFxConfig.scale(false), v -> VisualFxConfig.setScale(false, v),
-                v -> "x" + String.format("%.2f", v), ix, y, iw));
-        y += 26;
-        widgets.add(new Slider("Левая рука: сдвиг по X", -VisualFxConfig.MAX_OFFSET, VisualFxConfig.MAX_OFFSET,
-                () -> VisualFxConfig.offsetX(false), v -> VisualFxConfig.setOffsetX(false, v),
-                v -> String.format("%+.2f", v), ix, y, iw));
-        y += 28;
-        widgets.add(new Button("Сбросить руки", ix, y, iw, 20, VisualFxConfig::resetViewmodel));
+        // ---- card 2: hands (edited directly on the hands, see handleHover / mouse methods) ----
+        ix = c2x + 10; iw = cw - 20;
+        widgets.add(new Button("Сбросить руки", ix, cardTop + 92, iw, 20, VisualFxConfig::resetViewmodel));
     }
 
     // ------------------------------------------------------------------ drawing helpers
@@ -117,7 +101,7 @@ public class VfxMenuScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0x88000000);
+        ctx.fill(0, 0, width, height, 0x30000000);
     }
 
     @Override
@@ -140,9 +124,84 @@ public class VfxMenuScreen extends Screen {
 
         // cards
         card(ctx, c1x + 4, cardTop, cw - 8, cardBottom - cardTop - 4, "КИЛ-ЭФФЕКТ");
-        card(ctx, c2x + 4, cardTop, cw - 8, cardBottom - cardTop - 4, "РУКИ (всегда включены)");
+        card(ctx, c2x + 4, cardTop, cw - 8, cardBottom - cardTop - 4, "РУКИ");
 
         for (Widget w : widgets) w.render(ctx, mouseX, mouseY, dt);
+
+        String[] hints = {"Наведи курсор на руку —", "появится рамка.", "Тяни рамку: сдвиг по X.", "Тяни за угол или колесо: размер."};
+        for (int i = 0; i < hints.length; i++) {
+            ctx.drawText(textRenderer, hints[i], c2x + 14, cardTop + 22 + i * 13, i < 2 ? TEXT : MUTED, false);
+        }
+
+        for (int k = 0; k < 2; k++) {
+            boolean right = k == 0;
+            boolean show = dragMode != 0 ? dragRight == right : hoverHand(mouseX, mouseY) == (right ? 1 : 2);
+            if (show) drawHandFrame(ctx, right);
+        }
+    }
+
+    // ------------------------------------------------------------------ hand editor
+
+    private int dragMode;          // 0 none, 1 move, 2 resize
+    private boolean dragRight;
+
+    private static final float EXT_IN = 0.36f, EXT_OUT = 0.20f, EXT_UP = 0.76f;
+
+    private float anchorX(boolean right) {
+        return width / 2f + (right ? 1f : -1f) * 0.55f * height + VisualFxConfig.offsetX(right) * height;
+    }
+
+    private float anchorY() { return height * 1.01f; }
+
+    /** x0, y0, x1, y1 of the hand frame in GUI coordinates */
+    private float[] handRect(boolean right) {
+        float sc = VisualFxConfig.scale(right), ax = anchorX(right), ay = anchorY();
+        float inner = ax + (right ? -1f : 1f) * EXT_IN * height * sc;
+        float outer = ax + (right ? 1f : -1f) * EXT_OUT * height * sc;
+        return new float[]{Math.min(inner, outer), ay - EXT_UP * height * sc, Math.max(inner, outer), Math.min(ay, height - 1f)};
+    }
+
+    private boolean inPanel(double mx, double my) {
+        return inside(mx, my, px, py, pw, ph);
+    }
+
+    /** @return 1 right hand, 2 left hand, 0 none */
+    private int hoverHand(double mx, double my) {
+        if (inPanel(mx, my)) return 0;
+        for (int k = 0; k < 2; k++) {
+            float[] r = handRect(k == 0);
+            if (mx >= r[0] && mx <= r[2] && my >= r[1] && my <= r[3]) return k + 1;
+        }
+        return 0;
+    }
+
+    private float[] handle(boolean right) {
+        float[] r = handRect(right);
+        float hx = right ? r[0] : r[2];
+        return new float[]{hx, r[1]};
+    }
+
+    private boolean onHandle(boolean right, double mx, double my) {
+        float[] h = handle(right);
+        return Math.abs(mx - h[0]) <= 7 && Math.abs(my - h[1]) <= 7;
+    }
+
+    private void drawHandFrame(DrawContext c, boolean right) {
+        float[] r = handRect(right);
+        int x0 = Math.round(r[0]), y0 = Math.round(Math.max(r[1], 2)), x1 = Math.round(r[2]), y1 = Math.round(r[3]);
+        c.fill(x0, y0, x1, y0 + 1, ACCENT2);
+        c.fill(x0, y1 - 1, x1, y1, ACCENT2);
+        c.fill(x0, y0, x0 + 1, y1, ACCENT2);
+        c.fill(x1 - 1, y0, x1, y1, ACCENT2);
+        float[] h = handle(right);
+        c.fill(Math.round(h[0]) - 4, Math.round(Math.max(h[1], 4)) - 4, Math.round(h[0]) + 4, Math.round(Math.max(h[1], 4)) + 4, ACCENT);
+        String label = (right ? "Правая рука" : "Левая рука") + "  x" + String.format("%.2f", VisualFxConfig.scale(right))
+                + "  сдвиг " + String.format("%+.2f", VisualFxConfig.offsetX(right));
+        int tw = textRenderer.getWidth(label);
+        int lx = Math.max(2, Math.min(width - tw - 6, x0 + 4));
+        int ly = Math.max(14, y0 + 6);
+        c.fill(lx - 3, ly - 3, lx + tw + 3, ly + 11, 0xCC0B0D14);
+        c.drawText(textRenderer, label, lx, ly, TEXT, false);
     }
 
     private void card(DrawContext c, int x, int y, int w, int h, String title) {
@@ -155,6 +214,17 @@ public class VfxMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0 && !inPanel(mx, my)) {
+            int hov = hoverHand(mx, my);
+            for (int k = 0; k < 2; k++) {
+                boolean right = k == 0;
+                if (onHandle(right, mx, my) || hov == k + 1) {
+                    dragRight = right;
+                    dragMode = onHandle(right, mx, my) ? 2 : 1;
+                    return true;
+                }
+            }
+        }
         for (Widget w : widgets) {
             if (w.click(mx, my, button)) return true;
         }
@@ -163,6 +233,18 @@ public class VfxMenuScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (dragMode == 1) {
+            VisualFxConfig.setOffsetX(dragRight, VisualFxConfig.offsetX(dragRight) + (float) (dx / height));
+            return true;
+        }
+        if (dragMode == 2) {
+            float ax = anchorX(dragRight);
+            float inward = dragRight ? ax - (float) mx : (float) mx - ax;
+            float sx = inward / (EXT_IN * height);
+            float sy = (anchorY() - (float) my) / (EXT_UP * height);
+            VisualFxConfig.setScale(dragRight, (sx + sy) * 0.5f);
+            return true;
+        }
         if (active != null) {
             active.drag(mx);
             return true;
@@ -172,12 +254,29 @@ public class VfxMenuScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
+        if (dragMode != 0) {
+            dragMode = 0;
+            VisualFxConfig.save();
+            return true;
+        }
         if (active != null) {
             active = null;
             VisualFxConfig.save();
             return true;
         }
         return super.mouseReleased(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double hAmount, double vAmount) {
+        int hov = hoverHand(mx, my);
+        if (hov != 0) {
+            boolean right = hov == 1;
+            VisualFxConfig.setScale(right, VisualFxConfig.scale(right) + (float) vAmount * 0.05f);
+            VisualFxConfig.save();
+            return true;
+        }
+        return super.mouseScrolled(mx, my, hAmount, vAmount);
     }
 
     @Override
