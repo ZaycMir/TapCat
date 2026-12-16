@@ -11,6 +11,14 @@ public final class VfxMenu {
 
     private VfxMenu() {}
 
+    public static boolean matches(int keyCode, int scanCode) {
+        return openKey != null && openKey.matchesKey(keyCode, scanCode);
+    }
+
+    public static int boundKeyCode() {
+        return openKey == null ? GLFW.GLFW_KEY_PAGE_UP : KeyBindingHelper.getBoundKeyOf(openKey).getCode();
+    }
+
     public static void register() {
         openKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.visualfx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_PAGE_UP, "category.visualfx"));

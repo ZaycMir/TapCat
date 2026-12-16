@@ -50,7 +50,7 @@ public final class TccBusEffect extends KillEffect {
     private final float[] lastX = new float[2], lastZ = new float[2];
     private boolean sentDoorOpen, sentClose, sentThrow;
     private float vanS, lastS, vanSpeed;
-    private final FollowSound siren, engine;
+    private final FollowSound engine;
 
     public TccBusEffect(Vec3d target, Vec3d viewer, LivingEntity victim) {
         super(target, viewer);
@@ -94,7 +94,6 @@ public final class TccBusEffect extends KillEffect {
             lastZ[i] = p[2];
             face[i] = 0f;
         }
-        siren = loop(new FollowSound(VfxSounds.SIREN, this::vanWorld, 2.6f, 1.0f));
         engine = loop(new FollowSound(VfxSounds.ENGINE, this::vanWorld, 2.4f, 0.75f));
     }
 
@@ -255,7 +254,6 @@ public final class TccBusEffect extends KillEffect {
         lastS = s;
         vanS = s;
         float fade = 1f - Fx.seg(t, T_END - 2.5f, T_END);
-        siren.setLevel(2.6f * fade, 1.0f);
         engine.setLevel(2.4f * fade, 0.75f + Math.min(0.65f, vanSpeed * 0.035f));
 
         // dust while braking / accelerating
@@ -467,18 +465,7 @@ public final class TccBusEffect extends KillEffect {
         int tail = brake ? 0xff1a1a : 0x7a1010;
         m.box(L0 - 0.02f, 1.0f, 0.8f, L0, 1.5f, 1.12f, tail);
         m.box(L0 - 0.02f, 1.0f, -1.12f, L0, 1.5f, -0.8f, tail);
-        boolean flip = ((int) (t * 4.5f)) % 2 == 0;
-        m.box(2.2f, 2.36f, -0.75f, 2.5f, 2.52f, -0.05f, flip ? 0xff2020 : 0x3a0a0a);
-        m.box(2.2f, 2.36f, 0.05f, 2.5f, 2.52f, 0.75f, flip ? 0x0a1a55 : 0x2a6bff);
-        m.box(L0 + 0.2f, 2.99f, -0.6f, L0 + 0.5f, 3.08f, 0.6f, flip ? 0x2a6bff : 0xff2020);
-        if (t > T_PARK && t < T_DEPART) {
-            boolean amber = ((int) (t * 2.5f)) % 2 == 0;
-            int a = amber ? 0xffa000 : 0x4a3000;
-            m.box(3.2f, 0.9f, W + 0.012f, 3.4f, 1.0f, W + 0.03f, a);
-            m.box(3.2f, 0.9f, -W - 0.03f, 3.4f, 1.0f, -W - 0.012f, a);
-        }
         m.popEmissive(old);
-        m.box(2.15f, 2.3f, -0.8f, 2.55f, 2.36f, 0.8f, TRIM);   // light bar base
 
         // sliding door (slides rearwards on the outside of the body)
         m.push();

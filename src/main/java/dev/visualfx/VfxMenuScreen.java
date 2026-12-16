@@ -3,6 +3,7 @@ package dev.visualfx;
 import dev.visualfx.fx.EffectType;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
@@ -181,11 +182,25 @@ public class VfxMenuScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_PAGE_UP) {
+        if (keyCode == GLFW.GLFW_KEY_PAGE_UP || VfxMenu.matches(keyCode, scanCode)) {
             close();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    private boolean armed;
+
+    /** Fallback: close on a fresh Page Up press even if keyPressed never reaches the screen. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (client == null) return;
+        long win = client.getWindow().getHandle();
+        boolean down = InputUtil.isKeyPressed(win, GLFW.GLFW_KEY_PAGE_UP)
+                || InputUtil.isKeyPressed(win, VfxMenu.boundKeyCode());
+        if (!down) armed = true;
+        else if (armed) close();
     }
 
     @Override
