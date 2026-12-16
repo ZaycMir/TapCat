@@ -1,0 +1,11 @@
+{
+  "drone_loop":  { "sounds": [ { "name": "visualfx:drone_loop" } ] },
+  "dive_whistle":{ "sounds": [ { "name": "visualfx:dive_whistle" } ] },
+  "impact":      { "sounds": [ { "name": "visualfx:impact" } ] },
+  "siren":       { "sounds": [ { "name": "visualfx:siren" } ] },
+  "engine":      { "sounds": [ { "name": "visualfx:engine" } ] },
+  "jet_loop":    { "sounds": [ { "name": "visualfx:jet_loop" } ] },
+  "rocket_loop": { "sounds": [ { "name": "visualfx:rocket_loop" } ] },
+  "rumble":      { "sounds": [ { "name": "visualfx:rumble" } ] },
+  "thump":       { "sounds": [ { "name": "visualfx:thump" } ] }
+}

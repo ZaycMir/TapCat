@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "visualfx",
+  "version": "${version}",
+  "name": "VisualFX",
+  "description": "Client-side visuals only: scalable/movable held items and cinematic kill effects (Shahed, TCC bus, F-16, FPV, Bayraktar, HIMARS).",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.visualfx.VisualFxClient"]
+  },
+  "mixins": ["visualfx.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
