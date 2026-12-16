@@ -66,6 +66,14 @@ public final class VfxCommands {
                                         ctx.getSource().sendFeedback(Text.literal("VisualFX: выбран эффект " + t.title()));
                                         return 1;
                                     })))
+                    .then(ClientCommandManager.literal("debug")
+                            .executes(ctx -> {
+                                ctx.getSource().sendFeedback(Text.literal("VisualFX debug: рука вызвана " + VisualFxConfig.handCalls
+                                        + " раз; размер R/L " + VisualFxConfig.scale(true) + "/" + VisualFxConfig.scale(false)
+                                        + "; сдвиг R/L " + VisualFxConfig.offsetX(true) + "/" + VisualFxConfig.offsetX(false)
+                                        + "; ошибок эффектов " + KillEffectManager.errors + "; последняя: " + KillEffectManager.lastError));
+                                return 1;
+                            }))
                     .then(ClientCommandManager.literal("reset")
                             .executes(ctx -> {
                                 VisualFxConfig.resetViewmodel();

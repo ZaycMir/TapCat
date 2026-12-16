@@ -28,6 +28,9 @@ public final class KillEffectManager {
 
     private static VertexConsumerProvider.Immediate imm;
 
+    public static String lastError = "нет";
+    public static int errors;
+
     private static LivingEntity tracked;
     private static Vec3d lastPos = Vec3d.ZERO;
     private static long trackedSince;
@@ -177,6 +180,12 @@ public final class KillEffectManager {
                     }
                 } catch (Throwable ex) {
                     dev.visualfx.VisualFxClient.LOGGER.error("Kill effect failed, removing it", ex);
+                    errors++;
+                    StackTraceElement[] st = ex.getStackTrace();
+                    lastError = e.getClass().getSimpleName() + ": " + ex + (st.length > 0 ? " @ " + st[0] : "");
+                    if (mc.player != null) {
+                        mc.player.sendMessage(net.minecraft.text.Text.literal("[VisualFX] ошибка эффекта " + lastError), false);
+                    }
                     alive = false;
                 }
                 if (!alive) {

@@ -21,6 +21,7 @@ public abstract class HeldItemRendererMixin {
     private void visualfx$begin(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
                                 float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
                                 VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+        VisualFxConfig.handCalls++;
         boolean right = (hand == Hand.MAIN_HAND) == (player.getMainArm() == Arm.RIGHT);
         float scale = VisualFxConfig.scale(right);
         float offX = VisualFxConfig.offsetX(right);

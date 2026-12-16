@@ -25,6 +25,8 @@ public final class VisualFxConfig {
         public String effectType = EffectType.RANDOM.name();
     }
 
+    public static int handCalls;
+
     private static Data data = new Data();
 
     private VisualFxConfig() {}
