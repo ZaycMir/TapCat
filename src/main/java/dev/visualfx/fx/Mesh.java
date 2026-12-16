@@ -26,7 +26,6 @@ public final class Mesh {
     public int alpha = 255;
 
     private final VertexConsumerProvider vcp;
-    private VertexConsumer solidBuf, glassBuf;
 
     public Mesh(MatrixStack ms, VertexConsumerProvider vcp, int light) {
         this.ms = ms;
@@ -34,13 +33,13 @@ public final class Mesh {
         this.light = light;
     }
 
+    /**
+     * Always ask the provider again: switching between the solid and the translucent layer (or any
+     * other getBuffer call, e.g. text / vanilla entity rendering) ends the previous builder, so a
+     * cached one would throw "Not building!".
+     */
     private VertexConsumer vc() {
-        if (glass) {
-            if (glassBuf == null) glassBuf = vcp.getBuffer(RenderLayer.getEntityTranslucent(TEX));
-            return glassBuf;
-        }
-        if (solidBuf == null) solidBuf = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(TEX));
-        return solidBuf;
+        return vcp.getBuffer(glass ? RenderLayer.getEntityTranslucent(TEX) : RenderLayer.getEntityCutoutNoCull(TEX));
     }
 
     // ------------------------------------------------------------------ transforms
