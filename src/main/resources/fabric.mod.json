@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "strikefx",
+  "version": "${version}",
+  "name": "StrikeFX",
+  "description": "Server-side strikes: cruise / ballistic missiles, FPV, HIMARS, F-16, Shahed, air defence. Destroys blocks with physics. Vanilla clients can join, no client mod needed.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.strikefx.StrikeFxMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
