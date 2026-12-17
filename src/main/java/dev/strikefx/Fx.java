@@ -18,7 +18,7 @@ import java.util.Map;
 public final class Fx {
     private Fx() {}
 
-    public enum Trail { CRUISE, BALLISTIC, ROCKET, FPV, SHAHED, INTERCEPTOR, PLANE }
+    public enum Trail { CRUISE, BALLISTIC, ROCKET, FPV, SHAHED, INTERCEPTOR, PLANE, SHELL }
 
     private static final Map<String, SoundEvent> SOUNDS = new HashMap<>();
 
@@ -71,6 +71,10 @@ public final class Fx {
                 Vec3d t = pos.add(back.multiply(1.2));
                 particles(w, ParticleTypes.FLAME, t.x, t.y, t.z, 2, .04, .04, .04, .01);
                 particles(w, ParticleTypes.CLOUD, t.x, t.y, t.z, 2, .05, .05, .05, .004);
+            }
+            case SHELL -> {
+                particles(w, ParticleTypes.ELECTRIC_SPARK, pos.x, pos.y, pos.z, 1, .05, .05, .05, .01);
+                particles(w, ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 1, .03, .03, .03, .002);
             }
             case PLANE -> {
                 Vec3d t = pos.add(back.multiply(4.2));

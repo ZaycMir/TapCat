@@ -35,21 +35,34 @@ public final class BallisticShot extends Shot {
     public void tick() {
         if (dead) return;
         age++;
+        Vec3d from = pos;
         vel = vel.subtract(0, g, 0);
-        pos = pos.add(vel);
-        if (vel.lengthSquared() > 1e-9) dir = vel.normalize();
+        double len = vel.length();
+        int steps = Math.max(1, (int) Math.ceil(len));
+
+        if (age > 6 && vel.y < 0) {
+            for (int i = 1; i <= steps; i++) {
+                Vec3d p = from.add(vel.multiply(i / (double) steps));
+                if (solidAt(p)) {
+                    kill();
+                    impact.hit(p);
+                    return;
+                }
+            }
+        }
+        pos = from.add(vel);
+        if (len > 1e-9) dir = vel.multiply(1.0 / len);
 
         show(model, dir);
-        Fx.trail(world, pos, dir, trail);
-        if (sound != null && age % 9 == 0) Fx.sound(world, sound, pos, 3.5f, 0.7f);
+        int marks = Math.min(steps, 4);
+        for (int k = 1; k <= marks; k++) {
+            Fx.trail(world, from.add(vel.multiply(k / (double) marks)), dir, trail);
+        }
+        if (sound != null && age % 6 == 0) Fx.sound(world, sound, pos, 3.5f, 0.7f);
 
         if (age >= maxAge) {
             kill();
             impact.hit(target);
-        } else if (age > 8 && vel.y < 0 && hitsTerrain()) {
-            Vec3d where = pos;
-            kill();
-            impact.hit(where);
         }
     }
 }

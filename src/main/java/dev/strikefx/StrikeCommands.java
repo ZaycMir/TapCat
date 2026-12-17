@@ -112,6 +112,75 @@ public final class StrikeCommands {
             return 1;
         }));
         d.register(pvo);
+
+        LiteralArgumentBuilder<ServerCommandSource> veh = CommandManager.literal("vehicle")
+                .requires(s -> s.hasPermissionLevel(2));
+        veh.then(CommandManager.literal("spawn")
+                .then(CommandManager.literal("f16")
+                        .executes(ctx -> spawnF16(ctx, frontOfPlayer(ctx)))
+                        .then(CommandManager.argument("pos", Vec3ArgumentType.vec3())
+                                .executes(ctx -> spawnF16(ctx, Vec3ArgumentType.getVec3(ctx, "pos")))))
+                .then(CommandManager.literal("tank")
+                        .executes(ctx -> spawnGround(ctx, frontOfPlayer(ctx), GroundVehicle.TANK))
+                        .then(CommandManager.argument("pos", Vec3ArgumentType.vec3())
+                                .executes(ctx -> spawnGround(ctx, Vec3ArgumentType.getVec3(ctx, "pos"), GroundVehicle.TANK))))
+                .then(CommandManager.literal("btr")
+                        .executes(ctx -> spawnGround(ctx, frontOfPlayer(ctx), GroundVehicle.BTR))
+                        .then(CommandManager.argument("pos", Vec3ArgumentType.vec3())
+                                .executes(ctx -> spawnGround(ctx, Vec3ArgumentType.getVec3(ctx, "pos"), GroundVehicle.BTR)))));
+        veh.then(CommandManager.literal("ride").executes(ctx -> {
+            ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+            Vehicle v = Vehicles.nearest(ctx.getSource().getWorld(), p.getPos(), 14.0);
+            if (v == null) {
+                ctx.getSource().sendError(Text.literal("Рядом (14 блоков) нет техники. Создать: /vehicle spawn f16"));
+                return 0;
+            }
+            return v.board(p) ? 1 : 0;
+        }));
+        veh.then(CommandManager.literal("clear").executes(ctx -> {
+            int n = Vehicles.count();
+            Vehicles.clear();
+            reply(ctx, "Техники убрано: " + n);
+            return 1;
+        }));
+        veh.then(CommandManager.literal("list").executes(ctx -> {
+            var list = Vehicles.describe();
+            reply(ctx, list.isEmpty() ? "Техники нет. Создать: /vehicle spawn f16" : "Техника (" + list.size() + "):\n" + String.join("\n", list));
+            return 1;
+        }));
+        d.register(veh);
+    }
+
+    private static Vec3d frontOfPlayer(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
+        ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+        HitResult hit = p.raycast(8.0, 0.0f, false);
+        if (hit.getType() == HitResult.Type.BLOCK) return hit.getPos().add(0, 1.3, 0);
+        return p.getEyePos().add(p.getRotationVec(1.0f).multiply(6.0)).add(0, -1.0, 0);
+    }
+
+    private static int spawnGround(CommandContext<ServerCommandSource> ctx, Vec3d pos, GroundVehicle.Spec spec) {
+        ServerWorld w = ctx.getSource().getWorld();
+        if (!w.isChunkLoaded(BlockPos.ofFloored(pos))) {
+            ctx.getSource().sendError(Text.literal("Место в незагруженном чанке"));
+            return 0;
+        }
+        ServerPlayerEntity p = ctx.getSource().getPlayer();
+        Vehicles.boardLater(Vehicles.spawnGround(w, pos, p != null ? p.getYaw() : 0f, spec), p);
+        reply(ctx, spec.name() + " создан. Сесть: правый клик или /vehicle ride");
+        return 1;
+    }
+
+    private static int spawnF16(CommandContext<ServerCommandSource> ctx, Vec3d pos) throws CommandSyntaxException {
+        ServerWorld w = ctx.getSource().getWorld();
+        if (!w.isChunkLoaded(BlockPos.ofFloored(pos))) {
+            ctx.getSource().sendError(Text.literal("Место в незагруженном чанке"));
+            return 0;
+        }
+        ServerPlayerEntity p = ctx.getSource().getPlayer();
+        float yaw = p != null ? p.getYaw() : 0f;
+        Vehicles.boardLater(Vehicles.spawnF16(w, pos, yaw), p);
+        reply(ctx, "F-16 создан. Сесть: правый клик по самолёту или /vehicle ride");
+        return 1;
     }
 
     private static void reply(CommandContext<ServerCommandSource> ctx, String msg) {

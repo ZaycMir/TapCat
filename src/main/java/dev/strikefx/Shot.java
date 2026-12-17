@@ -62,7 +62,11 @@ public abstract class Shot {
     }
 
     protected boolean hitsTerrain() {
-        BlockPos bp = BlockPos.ofFloored(pos);
+        return solidAt(pos);
+    }
+
+    protected boolean solidAt(Vec3d p) {
+        BlockPos bp = BlockPos.ofFloored(p);
         if (!world.isChunkLoaded(bp)) return false;
         BlockState st = world.getBlockState(bp);
         return !st.getCollisionShape(world, bp).isEmpty();

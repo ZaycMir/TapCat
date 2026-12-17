@@ -26,12 +26,12 @@ public final class Strikes {
                 return type.title + ": подлёт ~3 сек";
             }
             case BALLISTIC -> {
-                Vec3d s = target.add(h.multiply(110));
-                Shots.add(new BallisticShot(w, s, target, 130, 0.04, Models.BALLISTIC, Fx.Trail.BALLISTIC,
-                        "entity.firework_rocket.launch", 0.4,
+                Vec3d s = target.add(h.multiply(150));
+                Shots.add(new BallisticShot(w, s, target, 34, 0.3, Models.BALLISTIC, Fx.Trail.BALLISTIC,
+                        "entity.firework_rocket.launch", 0.2,
                         p -> Destruction.strike(w, p, 11, 9f)));
                 launchSmoke(w, s);
-                return type.title + ": подлёт ~6.5 сек, дуга до ~80 блоков";
+                return type.title + ": очень быстрая, подлёт ~1.7 сек";
             }
             case HIMARS -> {
                 double[][] off = {{3.5, -2.5}, {-3.0, 3.2}, {0, 0}};

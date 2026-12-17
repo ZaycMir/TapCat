@@ -85,4 +85,61 @@ public final class Models {
             new Part(RED, .3f, .3f, .15f, -.4f, 0, 1.2f),
             new Part(RED, .3f, .3f, .15f, .4f, 0, 1.2f),
     };
+
+    // ------------------------------------------------------------------ tank (y = 0 is the ground)
+    private static final String OLIVE = "minecraft:green_concrete";
+    private static final String DARK = "minecraft:black_concrete";
+
+    public static final Part[] TANK_HULL = {
+            new Part(DARK, .75f, .8f, 6.4f, 1.4f, .45f, 0),
+            new Part(DARK, .75f, .8f, 6.4f, -1.4f, .45f, 0),
+            new Part(GRAY, .85f, .14f, 6.2f, 1.4f, .95f, 0),
+            new Part(GRAY, .85f, .14f, 6.2f, -1.4f, .95f, 0),
+            new Part(OLIVE, 2.2f, .7f, 5.8f, 0, .95f, 0),
+            new Part(OLIVE, 2.2f, .45f, 1.5f, 0, 1.2f, 2.6f),
+            new Part(GRAY, 2.0f, .28f, 1.6f, 0, 1.45f, -2.0f),
+            new Part(DARK, .4f, .3f, .3f, .7f, 1.1f, 3.15f),
+            new Part(DARK, .4f, .3f, .3f, -.7f, 1.1f, 3.15f),
+    };
+    public static final Part[] TANK_TURRET = {
+            new Part(OLIVE, 2.0f, .85f, 2.6f, 0, .42f, -.1f),
+            new Part(OLIVE, 1.5f, .3f, 1.0f, 0, .65f, .9f),
+            new Part(GRAY, .95f, .7f, .55f, 0, .42f, 1.4f),
+            new Part(DARK, .55f, .16f, .55f, .55f, .93f, -.5f),
+            new Part(DARK, .06f, 1.3f, .06f, -.85f, 1.1f, -1.1f),
+            new Part(GRAY, .5f, .28f, .6f, -.5f, 1.0f, .2f),
+    };
+    public static final Part[] TANK_GUN = {
+            new Part(GRAY, .42f, .42f, .9f, 0, 0, .35f),
+            new Part(GRAY, .22f, .22f, 4.2f, 0, 0, 2.5f),
+            new Part(DARK, .34f, .34f, .45f, 0, 0, 4.4f),
+    };
+
+    // ------------------------------------------------------------------ BTR (8x8 wheeled APC)
+    public static final Part[] BTR_HULL = {
+            new Part(OLIVE, 2.5f, 1.15f, 6.8f, 0, 1.15f, 0),
+            new Part(OLIVE, 2.3f, .55f, 1.6f, 0, .8f, 3.5f),
+            new Part(OLIVE, 2.3f, .3f, 3.0f, 0, 1.85f, -1.6f),
+            new Part(GLASS, .08f, .35f, 1.2f, 1.27f, 1.4f, 1.8f),
+            new Part(GLASS, .08f, .35f, 1.2f, -1.27f, 1.4f, 1.8f),
+            new Part(GLASS, 1.6f, .3f, .08f, 0, 1.55f, 3.45f),
+            new Part(DARK, .5f, 1.0f, 1.0f, 1.45f, .5f, -2.55f),
+            new Part(DARK, .5f, 1.0f, 1.0f, 1.45f, .5f, -.85f),
+            new Part(DARK, .5f, 1.0f, 1.0f, 1.45f, .5f, .85f),
+            new Part(DARK, .5f, 1.0f, 1.0f, 1.45f, .5f, 2.55f),
+            new Part(DARK, .5f, 1.0f, 1.0f, -1.45f, .5f, -2.55f),
+            new Part(DARK, .5f, 1.0f, 1.0f, -1.45f, .5f, -.85f),
+            new Part(DARK, .5f, 1.0f, 1.0f, -1.45f, .5f, .85f),
+            new Part(DARK, .5f, 1.0f, 1.0f, -1.45f, .5f, 2.55f),
+    };
+    public static final Part[] BTR_TURRET = {
+            new Part(OLIVE, 1.3f, .55f, 1.5f, 0, .28f, 0),
+            new Part(GRAY, .5f, .35f, .5f, 0, .72f, -.3f),
+            new Part(DARK, .05f, .9f, .05f, -.5f, .8f, -.6f),
+    };
+    public static final Part[] BTR_GUN = {
+            new Part(GRAY, .22f, .22f, .5f, 0, 0, .25f),
+            new Part(DARK, .12f, .12f, 2.0f, 0, 0, 1.3f),
+            new Part(DARK, .2f, .2f, .25f, 0, 0, 2.35f),
+    };
 }
