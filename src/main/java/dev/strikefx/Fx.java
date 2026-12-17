@@ -27,7 +27,7 @@ public final class Fx {
                                                             int count, double dx, double dy, double dz, double speed) {
         for (ServerPlayerEntity p : w.getPlayers()) {
             if (p.squaredDistanceTo(x, y, z) < 200.0 * 200.0) {
-                p.networkHandler.sendPacket(new ParticleS2CPacket(eff, true, x, y, z, (float) dx, (float) dy, (float) dz, (float) speed, count));
+                p.networkHandler.sendPacket(new ParticleS2CPacket(eff, true, false, x, y, z, (float) dx, (float) dy, (float) dz, (float) speed, count));
             }
         }
     }
