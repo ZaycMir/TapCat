@@ -1,5 +1,6 @@
 package dev.strikefx;
 
+import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -26,7 +27,7 @@ public final class Fx {
                                                             int count, double dx, double dy, double dz, double speed) {
         for (ServerPlayerEntity p : w.getPlayers()) {
             if (p.squaredDistanceTo(x, y, z) < 200.0 * 200.0) {
-                w.spawnParticles(p, eff, true, x, y, z, count, dx, dy, dz, speed);
+                p.networkHandler.sendPacket(new ParticleS2CPacket(eff, true, x, y, z, (float) dx, (float) dy, (float) dz, (float) speed, count));
             }
         }
     }
